@@ -4,6 +4,7 @@
 
 {% block body %}
 <h1>Voici la liste des catégories :</h1>
+<a href="{{ path('app_category_new') }}">Ajouter une catégorie</a>
 <ul>
     {% for category in categories %}
         <li>{{ category.name }}</li>
