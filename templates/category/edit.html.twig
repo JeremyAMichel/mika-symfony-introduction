@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Hello CategoryController!
+{% endblock %}
+
+{% block body %}
+	<h1>Modification d'une catégorie :</h1>
+
+	<section>
+		{{ form_start(formCategory) }}
+		<div class="text-red-500">
+			{{ form_errors(formCategory.name) }}
+		</div>
+		<div class="flex">
+			{{ form_label(formCategory.name) }}
+			{{ form_widget(formCategory.name) }}
+		</div>
+
+		<button class="px-4 py-2 bg-blue-500" type="submit">Edit</button>
+
+		{{ form_end(formCategory) }}
+	</section>
+
+{% endblock %}

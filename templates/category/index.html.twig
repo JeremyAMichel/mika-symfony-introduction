@@ -1,13 +1,18 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello CategoryController!{% endblock %}
+{% block title %}Hello CategoryController!
+{% endblock %}
 
 {% block body %}
-<h1>Voici la liste des catégories :</h1>
-<a href="{{ path('app_category_new') }}">Ajouter une catégorie</a>
-<ul>
-    {% for category in categories %}
-        <li>{{ category.name }}</li>
-    {% endfor %}
-</ul>
+	<h1>Voici la liste des catégories :</h1>
+	<a class="w-50 text-center px-4 py-2 bg-blue-500 rounded-xs" href="{{ path('app_category_new') }}">Ajouter une catégorie</a>
+	<ul>
+		{% for category in categories %}
+			<li>{{ category.name }}
+				|
+				<a class="text-blue-500 hover:text-blue-700" href="{{ path('app_category_edit', {id: category.id}) }}">Modifier</a>
+				<a class="text-red-500 hover:text-red-700" href="{{ path('app_category_delete', {id: category.id}) }}">Supprimer</a>
+			</li>
+		{% endfor %}
+	</ul>
 {% endblock %}

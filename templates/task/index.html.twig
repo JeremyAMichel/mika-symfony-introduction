@@ -1,0 +1,102 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tâches – CRUD Ajax
+{% endblock %}
+
+{% block body %}
+	<div
+		class="container mx-auto p-6" data-controller="task-crud">
+		{# ── En-tête ─────────────────────────────────────────────────────── #}
+		<div class="flex justify-between items-center mb-6">
+			<h1 class="text-2xl font-bold">Gestion des tâches
+				<span class="text-sm font-normal text-gray-400">(CRUD Ajax)</span>
+			</h1>
+			<button data-action="click->task-crud#openCreate" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition-colors">+ Nouvelle tâche</button>
+		</div>
+
+		{# ── Tableau ──────────────────────────────────────────────────────── #}
+		<div class="overflow-x-auto bg-white rounded-lg shadow">
+			<table class="w-full text-sm">
+				<thead class="bg-gray-100 text-gray-600 uppercase text-xs">
+					<tr>
+						<th class="px-4 py-3 text-left">Titre</th>
+						<th class="px-4 py-3 text-left">Description</th>
+						<th class="px-4 py-3 text-center w-24">Terminée</th>
+						<th class="px-4 py-3 text-left w-36">Créée le</th>
+						<th class="px-4 py-3 w-32"></th>
+					</tr>
+				</thead>
+				<tbody data-task-crud-target="taskList">
+					{% for task in tasks %}
+						<tr id="task-row-{{ task.id }}" class="border-t hover:bg-gray-50">
+							<td class="px-4 py-3 font-medium">{{ task.title }}</td>
+							<td class="px-4 py-3 text-gray-500">{{ task.description ?? '—' }}</td>
+							<td class="px-4 py-3 text-center">{{ task.isDone ? '✅' : '⬜' }}</td>
+							<td class="px-4 py-3 text-gray-400">{{ task.createdAt|date('d/m/Y H:i') }}</td>
+							<td class="px-4 py-3 flex gap-2 justify-end">
+								<button class="bg-amber-400 hover:bg-amber-500 text-white text-xs px-3 py-1 rounded transition-colors" data-action="click->task-crud#openEdit" data-task-id="{{ task.id }}">Éditer</button>
+								<button class="bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1 rounded transition-colors" data-action="click->task-crud#deleteTask" data-task-id="{{ task.id }}" data-csrf-token="{{ csrf_token('delete_task_' ~ task.id) }}">Supprimer</button>
+							</td>
+						</tr>
+					{% else %}
+						<tr id="empty-row">
+							<td colspan="5" class="px-4 py-8 text-center text-gray-400">Aucune tâche pour le moment.</td>
+						</tr>
+					{% endfor %}
+				</tbody>
+			</table>
+		</div>
+
+		{# ── Modale create / edit ─────────────────────────────────────────── #}
+		<div data-task-crud-target="modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+			<div
+				class="bg-white rounded-xl shadow-2xl w-full max-w-lg">
+				{# En-tête modale #}
+				<div class="flex items-center justify-between px-6 py-4 border-b">
+					<h2 class="text-lg font-semibold" data-task-crud-target="modalTitle">Nouvelle tâche</h2>
+					<button data-action="click->task-crud#closeModal" class="text-gray-400 hover:text-gray-600 text-xl leading-none">&times;</button>
+				</div>
+
+				{# Formulaire Symfony — CSRF géré automatiquement #}
+				{{ form_start(createForm, {
+                attr: {
+                    'data-task-crud-target': 'form',
+                    'data-action': 'submit->task-crud#submitForm',
+                    'data-edit-id': '',
+                    'novalidate': 'novalidate',
+                    'class': 'px-6 py-4 space-y-4'
+                }
+            }) }}
+
+				{# Zone d'affichage des erreurs retournées par l'API #}
+				<div data-task-crud-target="errorContainer" class="hidden p-3 bg-red-50 border border-red-200 rounded text-red-700 text-sm"></div>
+
+				<div>
+					{{ form_label(createForm.title, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 mb-1'}}) }}
+					{{ form_widget(createForm.title) }}
+					{{ form_errors(createForm.title) }}
+				</div>
+
+				<div>
+					{{ form_label(createForm.description, null, {label_attr: {class: 'block text-sm font-medium text-gray-700 mb-1'}}) }}
+					{{ form_widget(createForm.description) }}
+				</div>
+
+				<div class="flex items-center gap-2">
+					{{ form_widget(createForm.isDone) }}
+					{{ form_label(createForm.isDone, null, {label_attr: {class: 'text-sm font-medium text-gray-700'}}) }}
+				</div>
+
+				{# Champ CSRF caché + tout autre champ non rendu #}
+				{{ form_rest(createForm) }}
+
+				<div class="flex justify-end gap-3 pt-2 border-t mt-4">
+					<button type="button" data-action="click->task-crud#closeModal" class="px-4 py-2 border border-gray-300 rounded hover:bg-gray-50 text-sm transition-colors">Annuler</button>
+					<button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm transition-colors">Enregistrer</button>
+				</div>
+
+				{{ form_end(createForm) }}
+			</div>
+		</div>
+	</div>
+{% endblock %}

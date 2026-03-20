@@ -13,7 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class CategoryController extends AbstractController
 {
-    #[Route('/category', name: 'app_category')]
+    #[Route('/category', name: 'app_category', methods: ['GET'])]
     public function index(CategoryRepository $categoryRepository): Response
     {
         $categories = $categoryRepository->findAll();
@@ -23,7 +23,7 @@ final class CategoryController extends AbstractController
         ]);
     }
 
-    #[Route('/category/new', name: 'app_category_new')]
+    #[Route('/category/new', name: 'app_category_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $category = new Category();
@@ -39,5 +39,32 @@ final class CategoryController extends AbstractController
         return $this->render('category/new.html.twig', [
             'formCategory' => $formCategory
         ]);
+    }
+
+    #[Route('/category/edit/{id}', name: 'app_category_edit', methods: ['GET', 'POST'])]
+    public function edit(Category $category, Request $request, EntityManagerInterface $entityManager): Response
+    {
+        $formCategory = $this->createForm(CategoryType::class, $category);
+        $formCategory->handleRequest($request);
+
+        if ($formCategory->isSubmitted() && $formCategory->isValid()) {
+            $entityManager->persist($category);
+            $entityManager->flush();
+            return $this->redirectToRoute("app_category");
+        }
+
+        return $this->render('category/edit.html.twig', [
+            'formCategory' => $formCategory,
+        ]);
+    }
+
+    #[Route('/category/delete/{id}', name: 'app_category_delete', methods: ['GET'])]
+    public function delete(Category $category, EntityManagerInterface $entityManager): Response
+    {
+
+        $entityManager->remove($category);
+        $entityManager->flush();
+        
+        return $this->redirectToRoute("app_category");
     }
 }
